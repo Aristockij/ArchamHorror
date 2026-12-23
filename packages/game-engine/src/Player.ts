@@ -1,7 +1,27 @@
+import getPath from "./pathfinding/getPath.ts";
+import type { SkillType } from "./types.ts";
+
 export const Player = () => {
   const playerState = {
     mapPosition: "A",
     maxSteps: 2,
+    actionsRemaining: 2,
+    money: 2,
+    actionsStory: new Set<string>(),
+    baseSkills: {
+      knowledge: 0,
+      communication: 0,
+      will: 0,
+      strength: 0,
+      attention: 0,
+    },
+    skillUpgrades: {
+      knowledge: 0,
+      communication: 0,
+      will: 0,
+      strength: 0,
+      attention: 0,
+    },
   };
 
   const movePlayer = (
@@ -15,21 +35,43 @@ export const Player = () => {
     }
 
     if (
-      Array.isArray(startPos) &&
-      startPos.includes(direction) &&
-      playerState.maxSteps > 0
+      // Array.isArray(startPos) &&
+      // startPos.includes(direction) &&
+      playerState.maxSteps > 0 &&
+      playerState.actionsRemaining > 0
     ) {
-      playerState.mapPosition = direction as unknown as string;
-      playerState.maxSteps--;
+      const result = getPath(mapState, "A", direction);
+      return result;
     } else {
       throw new Error("Invalid move");
     }
   };
 
-  const endOfRound = (fn: () => void) => {
+  const getMoney = (amount: number) => {
+    playerState.money += amount;
+  };
+
+  const endOfTurn = (fn: () => void) => {
     playerState.maxSteps = 2;
+    playerState.actionsRemaining = 2;
+    playerState.actionsStory.clear();
     fn();
   };
 
-  return { playerState, movePlayer, endOfRound };
+  const getSkillValue = (skill: keyof SkillType) => {
+    return playerState.baseSkills[skill] + playerState.skillUpgrades[skill];
+  };
+
+  const upgradeSkill = (skill: keyof SkillType) => {
+    playerState.skillUpgrades[skill]++;
+  };
+
+  return {
+    playerState,
+    movePlayer,
+    endOfTurn,
+    getMoney,
+    getSkillValue,
+    upgradeSkill,
+  };
 };

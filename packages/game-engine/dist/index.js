@@ -10,6 +10,9 @@ export const gameEngine = () => {
         activePlayerIndex: 0,
         playersState: [player1.playerState, player2.playerState],
     };
+    const getGameState = () => {
+        return structuredClone(gameState);
+    };
     const nextPlayer = () => {
         gameState.activePlayerIndex++;
         if (gameState.activePlayerIndex >= players.length) {
@@ -29,10 +32,10 @@ export const gameEngine = () => {
     const movePlayer = (playerIndex, direction) => {
         actionPlayer(playerIndex, (player) => player.movePlayer(direction, map));
     };
-    const endTurn = (playerIndex, player) => {
-        actionPlayer(playerIndex, () => player.endOfRound(() => nextPlayer()));
+    const endTurn = (playerIndex) => {
+        actionPlayer(playerIndex, (player) => player.endOfRound(() => nextPlayer()));
     };
-    return { gameState, movePlayer, endTurn };
+    return { movePlayer, endTurn, getGameState };
 };
 gameEngine();
 //# sourceMappingURL=index.js.map

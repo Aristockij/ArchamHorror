@@ -1,10 +1,11 @@
 export const SimpleMap = () => {
     const mapState = {
         A: ["B", "C"],
-        B: ["A", "D", "F"],
-        D: ["B", "E"],
+        B: ["D", "F", "A"],
+        D: ["G", "B"],
+        G: ["E", "D"],
+        E: ["C", "G"],
         C: ["A", "E"],
-        E: ["D", "C"],
         F: ["B"],
     };
     return mapState;
