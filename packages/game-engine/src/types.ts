@@ -11,19 +11,35 @@ export interface SkillType {
 }
 export interface PlayerType {
   playerState: {
+    actionsRemaining: number;
+    actionsStory: Set<string>;
+  };
+  assignInvestigator: (name: string, mapInit: string) => void;
+  investigator: InvestigatorType | null;
+  endOfTurn: (fn: () => void) => void;
+}
+
+export interface InvestigatorType {
+  investigatorState: {
+    name: string;
     mapPosition: string;
     maxSteps: number;
     money: number;
-    actionsRemaining: number;
-    actionsStory: Set<string>;
+    clueCount: number;
+    health: number;
+    maxHealth: number;
+    sanity: number;
+    maxSanity: number;
     baseSkills: SkillType;
     skillUpgrades: SkillType;
   };
   movePlayer: (direction: string, map: SimpleMapType) => void;
-  endOfTurn: (fn: () => void) => void;
   getMoney: (amount: number) => void;
   getSkillValue: (skill: keyof SkillType) => number;
   upgradeSkill: (skill: keyof SkillType) => void;
+  takeDamage: (amount: number, type: "health" | "sanity") => void;
+  heal: (amount: number, type: "health" | "sanity") => void;
+  isDefeated: () => boolean;
 }
 
 export interface CurrentSkillTestType {
@@ -35,6 +51,8 @@ export interface CurrentSkillTestType {
 export interface GameStateType {
   map: SimpleMapType;
   activePlayerIndex: number;
-  playersState: PlayerType["playerState"][];
-  currentSkillTest: CurrentSkillTestType;
+  playersState: (PlayerType["playerState"] & {
+    investigator: InvestigatorType["investigatorState"] | null;
+  })[];
+  currentSkillTest: CurrentSkillTestType | null;
 }
